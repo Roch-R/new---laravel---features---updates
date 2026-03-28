@@ -13,4 +13,4 @@ use App\Http\Controllers\StudentController;
 Route::get('/students', [StudentController::class, 'show']);
 Route::post('/students', [StudentController::class, 'create']);
 Route::delete('/students/{id}', [StudentController::class, 'delete']);
-
+Route::apiResource('students', StudentController::class);
