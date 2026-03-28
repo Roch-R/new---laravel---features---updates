@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Service\StudentService;
 use Illuminate\Http\Request;
+use App\Service\StudentService;
 
 class StudentController extends Controller
 {
@@ -16,25 +16,26 @@ class StudentController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['search', 'course', 'year_level']);
-        $students = $this->studentService->getAllStudents($filters);
+        $students = $this->studentService->getAllStudents($request);
         return response()->json($students);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'first_name'    => 'required|string',
-            'last_name'     => 'required|string',
-            'middle_name'   => 'nullable|string',
-            'email'         => 'required|email|unique:students,email',
-            'phone_number'  => 'required|string',
-            'date_of_birth' => 'required|date',
-            'gender'        => 'required|in:Male,Female,Other',
-            'course'        => 'required|string',
-            'year_level'    => 'required|integer',
-            'address'       => 'required|string',
-        ]);
+    'first_name'    => 'required|string',
+    'last_name'     => 'required|string',
+    'middle_name'   => 'nullable|string',
+    'email'         => 'required|email|unique:students,email',
+    'phone_number'  => 'nullable|string',
+    'date_of_birth' => 'nullable|date',
+    'gender'        => 'nullable|in:Male,Female,Other',
+    'course'        => 'nullable|string',
+    'year_level'    => 'nullable|integer',
+    'address'       => 'nullable|string',
+    'photo'         => 'nullable|string',
+    'password'      => 'nullable|string',
+]);
 
         $student = $this->studentService->createStudent($validated);
         return response()->json($student, 201);
@@ -52,17 +53,27 @@ class StudentController extends Controller
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-            'first_name'    => 'sometimes|string',
-            'last_name'     => 'sometimes|string',
-            'middle_name'   => 'nullable|string',
-            'email'         => 'sometimes|email|unique:students,email,' . $id,
-            'phone_number'  => 'sometimes|string',
-            'date_of_birth' => 'sometimes|date',
-            'gender'        => 'sometimes|in:Male,Female,Other',
-            'course'        => 'sometimes|string',
-            'year_level'    => 'sometimes|integer',
-            'address'       => 'sometimes|string',
-        ]);
+    'first_name'    => 'required|string',
+    'last_name'     => 'required|string',
+    'middle_name'   => 'nullable|string',
+    'email'         => 'required|email|unique:students,email,' . $id,
+    'phone_number'  => 'nullable|string',
+    'date_of_birth' => 'nullable|date',
+    'gender'        => 'nullable|in:Male,Female,Other',
+    'course'        => 'nullable|string',
+    'year_level'    => 'nullable|integer',
+    'address'       => 'nullable|string',
+    'photo'         => 'nullable|string',
+    'password'      => 'nullable|string',
+]);
+// Remove password from update if blank
+if (empty($validated['password'])) {
+    unset($validated['password']);
+}
+        // If photo is empty string → set to null (remove photo)  // ← ADDED
+        if (array_key_exists('photo', $validated) && $validated['photo'] === '') {
+            $validated['photo'] = null;
+        }
 
         $student = $this->studentService->updateStudent($id, $validated);
         if (!$student) {

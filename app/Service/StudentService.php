@@ -6,39 +6,35 @@ use App\Repositories\StudentRepositories;
 
 class StudentService
 {
-    protected $studentRepository;
+    protected $studentRepo;
 
-    public function __construct(StudentRepositories $studentRepository)
+    public function __construct(StudentRepositories $studentRepo)
     {
-        $this->studentRepository = $studentRepository;
+        $this->studentRepo = $studentRepo;
     }
 
-    public function getAllStudents($filters)
+    public function getAllStudents($request)
     {
-        return $this->studentRepository->getAll($filters);
-    }
-
-    public function getStudentById($id)
-    {
-        return $this->studentRepository->findById($id);
+        return $this->studentRepo->getAll($request);
     }
 
     public function createStudent($data)
     {
-        return $this->studentRepository->create($data);
+        return $this->studentRepo->create($data);
+    }
+
+    public function getStudentById($id)
+    {
+        return $this->studentRepo->findById($id);
     }
 
     public function updateStudent($id, $data)
     {
-        $student = $this->studentRepository->findById($id);
-        if (!$student) return null;
-        return $this->studentRepository->update($student, $data);
+        return $this->studentRepo->update($id, $data);
     }
 
     public function deleteStudent($id)
     {
-        $student = $this->studentRepository->findById($id);
-        if (!$student) return false;
-        return $this->studentRepository->delete($student);
+        return $this->studentRepo->delete($id);
     }
 }
