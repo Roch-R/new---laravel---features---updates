@@ -1,1 +1,0 @@
-# GitHub Save Task - TODO Steps&#10;&#10;- [ ] Step 1: Check git status to identify changes&#10;- [ ] Step 2: Stage all changes (git add .)&#10;- [ ] Step 3: Commit changes&#10;- [ ] Step 4: Push to origin main&#10;- [ ] Step 5: Verify with git log&#10;

@@ -6,24 +6,36 @@ use App\Models\Student;
 
 class StudentRepositories
 {
-    public function getAll($filters)
+    public function getAll($request)
+{
+    $query = Student::query();
+
+    // Search by name
+    if ($request->has('search')) {
+        $search = $request->search;
+        $query->where(function($q) use ($search) {
+            $q->where('first_name', 'like', "%$search%")
+              ->orWhere('last_name', 'like', "%$search%")
+              ->orWhere('middle_name', 'like', "%$search%");
+        });
+    }
+
+    // Filter by course
+    if ($request->has('course')) {
+        $query->where('course', $request->course);
+    }
+
+    // Filter by year level
+    if ($request->has('year_level')) {
+        $query->where('year_level', $request->year_level);
+    }
+
+    return $query->orderBy('id', 'asc')->get();
+}
+
+    public function create($data)
     {
-        $query = Student::query();
-
-        if (!empty($filters['search'])) {
-            $query->where(function($q) use ($filters) {
-                $q->where('first_name', 'like', '%' . $filters['search'] . '%')
-                  ->orWhere('last_name', 'like', '%' . $filters['search'] . '%');
-            });
-        }
-        if (!empty($filters['course'])) {
-            $query->where('course', $filters['course']);
-        }
-        if (!empty($filters['year_level'])) {
-            $query->where('year_level', $filters['year_level']);
-        }
-
-        return $query->get();
+        return Student::create($data);
     }
 
     public function findById($id)
@@ -31,20 +43,21 @@ class StudentRepositories
         return Student::find($id);
     }
 
-    public function create($data)
+    public function update($id, $data)
     {
-        return Student::create($data);
-    }
-
-    public function update($student, $data)
-    {
+        $student = Student::find($id);
+        if (!$student) return null;
         $student->update($data);
         return $student;
     }
 
-    public function delete($student)
+    public function delete($id)
     {
+        $student = Student::find($id);
+        if (!$student) return null;
         $student->delete();
         return true;
     }
+
 }
+
